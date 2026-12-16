@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saturn Patcher</title>
+<style>
+/* One page for every game: ?game=<id> picks it (games.js), with no game a list of them. The look is the Neo Geo Plus
+   Patcher's. Three steps, shown one at a time so the page also fits itch.io's 760 x 520 embed: the disc image; making
+   the Saturn disc; then the download as one line and how to set it up. */
+:root {
+  --night: #10153a;
+  --box: #1b2466;
+  --box-edge: #2c3a92;
+  --gold: #f2c230;
+  --gold-deep: #b8861a;
+  --text: #eef1ff;
+  --muted: #aab3e3;
+  --good: #6fd36a;
+  --bad: #ff8a8a;
+  --sky: #6cc4ff;
+  --display: "Trebuchet MS", "Fredoka", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.55 var(--body); }
+.wrap { max-width: 720px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 20px max(16px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 14px; }
+[hidden] { display: none !important; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+h1 { margin: 0; font: 700 1.5rem/1.2 var(--display); }
+h1 .plus { color: #ff7fb8; }
+.version { color: var(--muted); font-size: .9rem; }
+.newtab { font-size: .85rem; color: var(--sky); }
+.step { background: var(--box); border: 3px solid var(--gold); box-shadow: inset 0 0 0 2px var(--gold-deep);
+  border-radius: 6px; padding: 16px 18px; display: grid; gap: 12px; }
+.step h2 { margin: 0; font: 700 1.1rem/1.2 var(--display); color: var(--gold); display: flex; gap: 10px; align-items: baseline; }
+.step h2 b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--gold); border-radius: 4px; padding: 3px 6px; }
+p { margin: 0; }
+.small { font-size: .88rem; color: var(--muted); }
+.drop { display: grid; place-items: center; gap: 8px; text-align: center; padding: 56px 12px; border: 2px dashed var(--box-edge);
+  border-radius: 6px; cursor: pointer; background: rgba(0, 0, 0, .15); }
+.drop.over { border-color: var(--gold); background: rgba(242, 194, 48, .08); }
+.drop strong { font-size: 1.05rem; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+button, .button { font: 600 .95rem/1 var(--body); color: var(--night); background: var(--gold); border: 0; border-radius: 6px;
+  padding: 10px 14px; cursor: pointer; }
+button.quiet, .button.quiet { background: transparent; color: var(--text); border: 2px solid var(--box-edge); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, .button:focus-within, a:focus-visible, input:focus-visible + .sys { outline: 3px solid var(--sky); outline-offset: 2px; }
+input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px;
+  font: .85rem/1.5 var(--mono); }
+.files li { display: flex; gap: 8px; align-items: baseline; }
+.files .mark { width: 1.2em; text-align: center; flex: none; }
+.files .ok { color: var(--good); }
+.files .missing, .files .other { color: var(--bad); }
+.message { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .25); }
+.message.good { border-left: 4px solid var(--good); }
+.message.bad { border-left: 4px solid var(--bad); }
+.systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.systems label { position: relative; }
+.systems input { position: absolute; opacity: 0; }
+.sys { display: grid; gap: 2px; padding: 8px 12px; border: 2px solid var(--box-edge); border-radius: 6px; cursor: pointer; height: 100%; }
+.sys strong { font-size: 1rem; }
+.sys span { font-size: .82rem; color: var(--muted); }
+.systems input:checked + .sys { border-color: var(--gold); background: rgba(242, 194, 48, .1); }
+.systems input:disabled + .sys { cursor: default; }
+.next { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.next code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0f2b; color: #ffe08a; border-radius: 4px;
+  font: .82rem/1.4 var(--mono); white-space: pre; overflow-x: auto; }
+.progress { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(0, 0, 0, .25);
+  border: 2px solid var(--box-edge); border-radius: 6px; }
+.bar svg { flex: none; }
+.bar span { flex: 1; overflow-wrap: anywhere; }
+.bar span em { font-style: normal; color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.later { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .9rem; color: var(--muted); }
+.later b { font: 700 .75rem/1 var(--mono); color: var(--night); background: #6f7aa8; border-radius: 4px; padding: 3px 6px; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.games a { display: grid; gap: 2px; padding: 10px 14px; border: 2px solid var(--box-edge); border-radius: 6px;
+  color: var(--text); text-decoration: none; }
+.games a:hover, .games a:focus-visible { border-color: var(--gold); background: rgba(242, 194, 48, .08); }
+.games strong { font-size: 1.05rem; }
+.games span { font-size: .88rem; color: var(--muted); }
+a { color: var(--sky); }
+footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.meter { height: 14px; border: 2px solid var(--box-edge); border-radius: 6px; background: rgba(0, 0, 0, .25); overflow: hidden; }
+.meter div { height: 100%; width: 0; background: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span id="gamename">Sega</span> <span class="plus" id="gametag">Saturn</span> patcher</h1>
+    <span class="version" id="version"></span>
+    <a class="newtab" id="newtab" href="#" target="_blank" rel="noopener" hidden>Open in its own tab</a>
+  </header>
+
+  <section class="step" id="pickgame" aria-labelledby="h0" hidden>
+    <h2 id="h0">Which game?</h2>
+    <ul class="games" id="games"></ul>
+    <p class="small">Everything happens on this page, from your own copy of the game: your files are never uploaded.</p>
+  </section>
+
+  <div class="message bad" id="fatal" hidden></div>
+
+  <section class="step" id="step1" aria-labelledby="h1" hidden>
+    <h2 id="h1"><b>1</b> <span>Your copy of <span class="g-game"></span></span></h2>
+    <p>You need a disc image of <strong id="needs"></strong>: a <strong>.chd</strong>, a <strong>.bin</strong> (with or without its .cue) or an
+      <strong>.iso</strong>. Everything happens on this page: your files are never uploaded.</p>
+    <div class="drop" id="drop">
+      <strong>Drop the disc image here</strong>
+      <span class="small">or</span>
+      <div class="picks"><label class="button" for="pickfiles">Choose the file</label></div>
+      <input type="file" id="pickfiles" multiple>
+    </div>
+    <div class="message" id="message" role="status" hidden></div>
+  </section>
+  <p class="later" id="later" hidden><b>2</b> Make the Saturn disc <span aria-hidden="true">·</span> <b>3</b> Set it up</p>
+
+  <div class="bar" id="filebar" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6fd36a" stroke-width="3" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>
+    <span id="filetext"></span>
+    <button class="quiet" id="change">Change</button>
+  </div>
+
+  <section class="step" id="step2" aria-labelledby="h2" hidden>
+    <h2 id="h2"><b>2</b> Make the Saturn disc</h2>
+    <p>You get a zip of about <span id="size"></span> MB with the disc (ISO and CUE) and a README. Unzipped, it needs the same space again.</p>
+    <div class="row">
+      <button id="make">Make and download</button>
+      <span class="small" id="speed"></span>
+    </div>
+    <div class="meter" id="meter" role="progressbar" aria-label="Making the disc" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
+    <div class="message bad" id="trouble" role="alert" hidden></div>
+    <p class="progress" id="progress" role="status"></p>
+  </section>
+
+  <div class="bar" id="donebar" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6fd36a" stroke-width="3" stroke-linecap="round"
+      stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>
+    <span id="donetext" role="status"></span>
+    <button class="quiet" id="again">Download again</button>
+  </div>
+
+  <section class="step" id="step3" aria-labelledby="h3" hidden>
+    <h2 id="h3"><b>3</b> What will you play it on?</h2>
+    <div class="systems" id="systems" role="radiogroup" aria-labelledby="h3"></div>
+    <ol class="next" id="next"></ol>
+    <p class="small">The download is made from your own copy of the game, so it holds the original game: please share this page, not
+      the download.</p>
+  </section>
+
+  <footer>
+    <p id="credit">Unofficial fan projects by Loren Vanderbilt III, not affiliated with or endorsed by Sega.</p>
+    <p id="pagelink" hidden><a id="pagehref" href="#" target="_blank" rel="noopener">The game's page, with news and help</a></p>
+  </footer>
+</div>
+
+<script src="chd.js"></script>
+<script src="patcher.js"></script>
+<script src="games.js"></script>
+<script>
+(function () {
+  "use strict";
+  // stage: "pick" (step 1, the drop), "make" (the disc recognised: step 2), "done" (downloaded: step 3)
+  var P = window.Patcher, D = null, G = null, source = null, url = null, stage = "pick", busy = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  if (window.top !== window.self) { $("newtab").hidden = false; $("newtab").href = location.href; }
+
+  // The game: ?game=<id>; or the one this copy of the page was made for (window.ONLY). With neither, the list of games.
+  var want = window.ONLY || new URLSearchParams(location.search).get("game");
+  G = window.GAMES.filter(function (g) { return g.id === want; })[0] || null;
+  if (!G) {
+    window.GAMES.forEach(function (g) {
+      var li = document.createElement("li"), a = document.createElement("a"), b = document.createElement("strong"),
+          s = document.createElement("span");
+      a.href = "?game=" + encodeURIComponent(g.id);
+      b.textContent = g.name;
+      s.textContent = g.blurb;
+      a.appendChild(b); a.appendChild(s); li.appendChild(a);
+      $("games").appendChild(li);
+    });
+    $("pickgame").hidden = false;
+    if (want) {
+      $("fatal").hidden = false;
+      $("fatal").textContent = "This page doesn't have a game called \"" + want + "\". Pick one below.";
+    }
+    return;
+  }
+  document.title = G.name + " Saturn Patcher";
+  $("gamename").textContent = G.name;
+  document.querySelectorAll(".g-game").forEach(function (e) { e.textContent = G.game; });
+  $("needs").textContent = G.needs;
+  $("credit").textContent = G.credit;
+  if (G.page) { $("pagelink").hidden = false; $("pagehref").href = G.page; }
+
+  function load(files) {          // script tags, not fetch, so the page also works opened from a file
+    if (!files.length) return ready() ? start() : broken();
+    var s = document.createElement("script");
+    s.src = "games/" + G.id + "/" + files[0];
+    s.onload = function () { load(files.slice(1)); };
+    s.onerror = broken;
+    document.head.appendChild(s);
+  }
+  function ready() { return (window.PATCHDATA || {})[G.id] && (window.CONVERT || {})[G.id]; }
+  function broken() {
+    $("fatal").hidden = false;
+    $("fatal").textContent = "The patch for " + G.name + " didn't load. Check your connection and reload the page.";
+  }
+  load(ready() ? [] : ["convert.js", "patchdata.js"]);
+
+  function start() {
+    D = window.PATCHDATA[G.id];
+    function named(text) { return text.replace(/\{name\}/g, D.name); }
+    $("version").textContent = D.version;
+    $("size").textContent = Math.round(D.iso.size / 1000000);
+
+    function say(text, good) {
+      $("message").hidden = false;
+      $("message").className = "message " + (good ? "good" : "bad");
+      $("message").textContent = text;
+    }
+    function trouble(text) { $("trouble").hidden = !text; $("trouble").textContent = text || ""; }
+    // a bar's line: the name in bold, then what happened
+    function showBar(id, name, what) {
+      var b = document.createElement("strong"), em = document.createElement("em");
+      b.textContent = name; em.textContent = ": " + what;
+      $(id).textContent = "";
+      $(id).appendChild(b); $(id).appendChild(em);
+    }
+    // A file the browser can't read (moved, or on a card that was taken out) has no words of its own for the player.
+    function words(e) {
+      return e && /^(NotReadableError|NotFoundError)$/.test(e.name) ? "The browser couldn't read the file. Was it moved or changed? Pick it again." :
+        e && e.name === "QuotaExceededError" ? "There isn't enough free space on this computer for the finished disc." : e.message;
+    }
+    function forget() {
+      busy++;                     // (whatever is still running finds it is out of date, and stops)
+      source = null;
+      if (url) URL.revokeObjectURL(url);
+      url = null;
+      $("make").disabled = false;
+      $("meter").hidden = true;
+      $("progress").textContent = "";
+      trouble("");
+    }
+
+    // Step 1: the player's disc image
+    async function take(list) {
+      var files = Array.prototype.slice.call(list), mine;
+      if (!files.length) return;
+      forget(); mine = busy;
+      stage = "pick"; render();
+      say("Looking at " + (files.length === 1 ? files[0].name : files.length + " files") + "…", true);
+      try {
+        var found = await P.identify(D, G, files.map(function (f) { return { name: f.name, blob: f }; }));
+        if (mine !== busy) return;
+        source = found;
+        $("message").hidden = true;
+        showBar("filetext", source.disc.name, "this is the right disc");
+        $("speed").textContent = source.disc.kind === "CHD" ? "About a minute: a CHD has to be unpacked" : "A few seconds";
+        stage = "make";
+      } catch (e) { if (mine === busy) say(words(e), false); }
+      if (mine === busy) render();
+    }
+    var drop = $("drop");
+    window.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+    window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) drop.classList.remove("over"); });
+    window.addEventListener("drop", function (e) {          // anywhere on the page: else the browser opens the file in its place
+      e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files);
+    });
+    $("pickfiles").addEventListener("change", function (e) { take(e.target.files); e.target.value = ""; });
+    $("change").addEventListener("click", function () { forget(); $("message").hidden = true; stage = "pick"; render(); });
+
+    // Step 2: make the disc
+    function save() {
+      var a = document.createElement("a");
+      a.href = url; a.download = D.name + " (Saturn).zip";
+      document.body.appendChild(a); a.click(); a.remove();
+      return a.download;
+    }
+    $("make").addEventListener("click", async function () {
+      var mine = busy;
+      $("make").disabled = true; $("meter").hidden = false; trouble("");
+      function progress(p) {
+        if (mine !== busy) throw new Error("stopped");
+        $("meter").firstChild.style.width = p * 100 + "%";
+        $("meter").setAttribute("aria-valuenow", Math.round(p * 100));
+        $("progress").textContent = "Making the disc: " + Math.round(p * 100) + "%. Keep this page open.";
+      }
+      try {
+        progress(0);
+        var iso = await P.build(D, window.CONVERT[G.id], source, progress);
+        if (mine !== busy) return;
+        url = URL.createObjectURL(P.pack(D, iso, named(G.readme)));
+        showBar("donetext", save(), "made and checked. It's in your downloads" +
+          (window.top !== window.self ? ". Nothing came? Use \"Open in its own tab\" above" : ""));
+        stage = "done";
+      } catch (e) { if (mine === busy) trouble(words(e)); }
+      if (mine !== busy) return;
+      $("make").disabled = false; $("meter").hidden = true; $("progress").textContent = "";
+      render();
+    });
+    $("again").addEventListener("click", function () { if (url) save(); });
+
+    // Step 3: how to set it up
+    G.systems.forEach(function (sys) {
+      var label = document.createElement("label"), input = document.createElement("input"), box = document.createElement("span"),
+          b = document.createElement("strong"), note = document.createElement("span");
+      input.type = "radio"; input.name = "system"; input.id = "sys-" + sys.id;
+      input.addEventListener("change", function () { steps(sys.steps); });
+      box.className = "sys"; b.textContent = sys.label; note.textContent = sys.note;
+      box.appendChild(b); box.appendChild(note); label.appendChild(input); label.appendChild(box);
+      $("systems").appendChild(label);
+    });
+    function steps(list) {
+      $("next").textContent = "";
+      list.forEach(function (s) { var li = document.createElement("li"); li.textContent = named(s); $("next").appendChild(li); });
+    }
+
+    function render() {
+      $("step1").hidden = $("later").hidden = stage !== "pick";
+      $("filebar").hidden = stage === "pick";
+      $("step2").hidden = stage !== "make";
+      $("donebar").hidden = $("step3").hidden = stage !== "done";
+    }
+    if (!Blob.prototype.arrayBuffer) {
+      say("This browser is too old for the patcher. Please use a current Chrome, Edge, Firefox or Safari.", false);
+      $("pickfiles").disabled = true;
+    }
+    $("step1").hidden = false;
+    render();
+  }
+})();
+</script>
+</body>
+</html>
