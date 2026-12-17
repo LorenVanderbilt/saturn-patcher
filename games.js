@@ -31,10 +31,10 @@
           "Unzip the download and keep its files together.",
           "Open \"{name}.cue\" in your emulator.",
           "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes."] },
-        { id: "cdr", label: "Burn a CD-R", note: "Not tested yet", steps: [
+        { id: "cdr", label: "Burn a CD-R", note: "Starts on a real Saturn, not played through yet", steps: [
           "Unzip the download.",
           "Open \"{name}.cue\" in a program that burns disc images and burn it at a low speed.",
-          "The Saturn only starts burned discs with a modchip, or a cartridge or loader that allows them."] }
+          "A Saturn doesn't play burned discs by itself. There are many ways to make it: look up how for your console."] }
       ],
       readme: [
         "{name} for the Sega Saturn",
@@ -54,14 +54,18 @@
         "EMULATOR (tested in Mednafen)",
         "  Open \"{name}.cue\". Most Saturn emulators also need a Saturn BIOS file.",
         "",
-        "CD-R (not tested yet)",
-        "  Burn \"{name}.cue\" at a low speed. The Saturn only starts burned discs with a modchip, or a cartridge or",
-        "  loader that allows them.",
+        "CD-R (starts on a real Saturn, not played through yet)",
+        "  Burn \"{name}.cue\" at a low speed. A Saturn doesn't play burned discs by itself. There are many ways to make",
+        "  it: look up how for your console.",
         "",
         "PLEASE DON'T SHARE THIS DISC",
         "  It holds the original game. Share the patcher instead: it makes this from anyone's own 3DO disc.",
         "",
         SEWER.replace("©", "(c)"),
+        "",
+        "Built with libyaul, (c) 2012-2023 Israel Jacquez (MIT licence), and code after James Laird-Wah's libsatiator (Mozilla Public",
+        "License 2.0). The licences and that code's source:",
+        "https://github.com/LorenVanderbilt/saturn-patcher/tree/main/games/sewershark/licenses",
         ""
       ].join("\n")
     }
