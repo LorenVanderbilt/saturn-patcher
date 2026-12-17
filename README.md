@@ -6,7 +6,7 @@ repo holds no game data.
 
 | Game | Original |
 |---|---|
-| Sewer Shark (`?game=sewershark`) | Sewer Shark for the 3DO (USA) |
+| Sewer Shark (`?game=sewershark`) | Sewer Shark for the 3DO |
 
 It reads CHD (version 5: LZMA, deflate and FLAC, not Zstandard), BIN/CUE and ISO images.
 

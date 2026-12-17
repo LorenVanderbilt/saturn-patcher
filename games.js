@@ -15,7 +15,7 @@
       id: "sewershark",
       name: "Sewer Shark",
       game: "Sewer Shark",
-      needs: "the USA disc of Sewer Shark for the 3DO",
+      needs: "Sewer Shark for the 3DO",
       blurb: "The 1992 full motion video shooter, brought to the Sega Saturn from the 3DO version.",
       credit: SEWER,
       systems: [
