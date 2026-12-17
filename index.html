@@ -5,20 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Saturn Patcher</title>
 <style>
-/* One page for every game: ?game=<id> picks it (games.js), with no game a list of them. The look is the Neo Geo Plus
-   Patcher's. Three steps, shown one at a time so the page also fits itch.io's 760 x 520 embed: the disc image; making
+/* One page for every game: ?game=<id> picks it (games.js), with no game a list of them. The look is the
+   Neo Geo Plus Patcher's, in other colours. Three steps, shown one at a time so the page also fits itch.io's 760 x 520 embed: the disc image; making
    the Saturn disc; then the download as one line and how to set it up. */
 :root {
-  --night: #10153a;
-  --box: #1b2466;
-  --box-edge: #2c3a92;
-  --gold: #f2c230;
-  --gold-deep: #b8861a;
-  --text: #eef1ff;
-  --muted: #aab3e3;
-  --good: #6fd36a;
+  --night: #06070d;              /* the colours of the metal frame round Sewer Shark's video */
+  --box: #16130f;
+  --box-edge: #504638;
+  --metal: #a09078;
+  --metal-deep: #383028;
+  --teal: #5fa6b8;
+  --teal-deep: #407880;
+  --text: #f0ebe2;
+  --muted: #b9ad9b;
+  --good: #35d04a;
   --bad: #ff8a8a;
-  --sky: #6cc4ff;
+  --sky: #86c9d8;
   --display: "Trebuchet MS", "Fredoka", system-ui, sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -32,21 +34,21 @@ body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.55 
 [hidden] { display: none !important; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 h1 { margin: 0; font: 700 1.5rem/1.2 var(--display); }
-h1 .plus { color: #ff7fb8; }
+h1 .plus { color: var(--teal); }
 .version { color: var(--muted); font-size: .9rem; }
 .newtab { font-size: .85rem; color: var(--sky); }
-.step { background: var(--box); border: 3px solid var(--gold); box-shadow: inset 0 0 0 2px var(--gold-deep);
-  border-radius: 6px; padding: 16px 18px; display: grid; gap: 12px; }
-.step h2 { margin: 0; font: 700 1.1rem/1.2 var(--display); color: var(--gold); display: flex; gap: 10px; align-items: baseline; }
-.step h2 b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--gold); border-radius: 4px; padding: 3px 6px; }
+.step { background: var(--box); border: 3px solid var(--metal); box-shadow: inset 0 0 0 3px var(--metal-deep), inset 0 0 0 5px var(--teal-deep);
+  border-radius: 6px; padding: 18px 20px; display: grid; gap: 12px; }
+.step h2 { margin: 0; font: 700 1.1rem/1.2 var(--display); color: var(--text); display: flex; gap: 10px; align-items: baseline; }
+.step h2 b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--teal); border-radius: 4px; padding: 3px 6px; }
 p { margin: 0; }
 .small { font-size: .88rem; color: var(--muted); }
 .drop { display: grid; place-items: center; gap: 8px; text-align: center; padding: 56px 12px; border: 2px dashed var(--box-edge);
   border-radius: 6px; cursor: pointer; background: rgba(0, 0, 0, .15); }
-.drop.over { border-color: var(--gold); background: rgba(242, 194, 48, .08); }
+.drop.over { border-color: var(--teal); background: rgba(95, 166, 184, .12); }
 .drop strong { font-size: 1.05rem; }
 .picks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-button, .button { font: 600 .95rem/1 var(--body); color: var(--night); background: var(--gold); border: 0; border-radius: 6px;
+button, .button { font: 600 .95rem/1 var(--body); color: var(--night); background: var(--teal); border: 0; border-radius: 6px;
   padding: 10px 14px; cursor: pointer; }
 button.quiet, .button.quiet { background: transparent; color: var(--text); border: 2px solid var(--box-edge); }
 button:disabled { opacity: .5; cursor: default; }
@@ -67,10 +69,10 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sys { display: grid; gap: 2px; padding: 8px 12px; border: 2px solid var(--box-edge); border-radius: 6px; cursor: pointer; height: 100%; }
 .sys strong { font-size: 1rem; }
 .sys span { font-size: .82rem; color: var(--muted); }
-.systems input:checked + .sys { border-color: var(--gold); background: rgba(242, 194, 48, .1); }
+.systems input:checked + .sys { border-color: var(--teal); background: rgba(95, 166, 184, .14); }
 .systems input:disabled + .sys { cursor: default; }
 .next { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
-.next code { display: block; margin-top: 4px; padding: 8px 10px; background: #0b0f2b; color: #ffe08a; border-radius: 4px;
+.next code { display: block; margin-top: 4px; padding: 8px 10px; background: #000; color: var(--sky); border-radius: 4px;
   font: .82rem/1.4 var(--mono); white-space: pre; overflow-x: auto; }
 .progress { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(0, 0, 0, .25);
@@ -80,18 +82,18 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bar span em { font-style: normal; color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .later { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .9rem; color: var(--muted); }
-.later b { font: 700 .75rem/1 var(--mono); color: var(--night); background: #6f7aa8; border-radius: 4px; padding: 3px 6px; }
+.later b { font: 700 .75rem/1 var(--mono); color: var(--night); background: #8c7f6b; border-radius: 4px; padding: 3px 6px; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .games a { display: grid; gap: 2px; padding: 10px 14px; border: 2px solid var(--box-edge); border-radius: 6px;
   color: var(--text); text-decoration: none; }
-.games a:hover, .games a:focus-visible { border-color: var(--gold); background: rgba(242, 194, 48, .08); }
+.games a:hover, .games a:focus-visible { border-color: var(--teal); background: rgba(95, 166, 184, .12); }
 .games strong { font-size: 1.05rem; }
 .games span { font-size: .88rem; color: var(--muted); }
 a { color: var(--sky); }
 footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .meter { height: 14px; border: 2px solid var(--box-edge); border-radius: 6px; background: rgba(0, 0, 0, .25); overflow: hidden; }
-.meter div { height: 100%; width: 0; background: var(--gold); }
+.meter div { height: 100%; width: 0; background: var(--teal); }
 </style>
 </head>
 <body>
@@ -125,7 +127,7 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
   <p class="later" id="later" hidden><b>2</b> Make the Saturn disc <span aria-hidden="true">·</span> <b>3</b> Set it up</p>
 
   <div class="bar" id="filebar" hidden>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6fd36a" stroke-width="3" stroke-linecap="round"
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#35d04a" stroke-width="3" stroke-linecap="round"
       stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>
     <span id="filetext"></span>
     <button class="quiet" id="change">Change</button>
@@ -144,7 +146,7 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
   </section>
 
   <div class="bar" id="donebar" hidden>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6fd36a" stroke-width="3" stroke-linecap="round"
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#35d04a" stroke-width="3" stroke-linecap="round"
       stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>
     <span id="donetext" role="status"></span>
     <button class="quiet" id="again">Download again</button>
