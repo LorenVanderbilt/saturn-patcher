@@ -17,6 +17,7 @@
       game: "Sewer Shark",
       needs: "Sewer Shark for the 3DO",
       blurb: "The 1992 full motion video shooter, brought to the Sega Saturn from the 3DO version.",
+      page: "https://powerwindows.itch.io/sewer-shark-saturn",
       credit: SEWER,
       systems: [
         { id: "satiator", label: "Saturn with a Satiator", note: "Tested on a real Saturn", steps: [
@@ -27,11 +28,11 @@
           "Unzip the download.",
           "Copy the whole \"{name}\" folder to where your loader keeps its games. If it asks for a file, pick \"{name}.cue\".",
           "Not every loader has been tried. If yours has trouble, please say which one and what happens."] },
-        { id: "emulator", label: "Emulator", note: "Mednafen tested, others should work", steps: [
+        { id: "emulator", label: "Emulator", note: "Mednafen, YabaSanshiro and Saturn.emu tested", steps: [
           "Unzip the download and keep its files together.",
           "Open \"{name}.cue\" in your emulator.",
           "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes."] },
-        { id: "cdr", label: "Burn a CD-R", note: "Starts on a real Saturn, not played through yet", steps: [
+        { id: "cdr", label: "Burn a CD-R", note: "Tested on a real Saturn", steps: [
           "Unzip the download.",
           "Open \"{name}.cue\" in a program that burns disc images and burn it at a low speed.",
           "A Saturn doesn't play burned discs by itself. There are many ways to make it: look up how for your console."] }
@@ -51,10 +52,10 @@
         "SATURN WITH ANOTHER LOADER (not tested yet)",
         "  Copy the whole folder to where your loader keeps its games. If it asks for a file, pick \"{name}.cue\".",
         "",
-        "EMULATOR (tested in Mednafen)",
+        "EMULATOR (tested in Mednafen, YabaSanshiro and Saturn.emu)",
         "  Open \"{name}.cue\". Most Saturn emulators also need a Saturn BIOS file.",
         "",
-        "CD-R (starts on a real Saturn, not played through yet)",
+        "CD-R (tested on a real Saturn)",
         "  Burn \"{name}.cue\" at a low speed. A Saturn doesn't play burned discs by itself. There are many ways to make",
         "  it: look up how for your console.",
         "",
