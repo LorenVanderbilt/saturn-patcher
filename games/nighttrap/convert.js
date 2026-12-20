@@ -191,7 +191,7 @@
   function saturn(c) { return 0x8000 | (c & 31) << 10 | c & 0x3e0 | c >> 10 & 31; }
 
   // [{x, y, w, h, px}]: the rectangles to copy over the panel, in main.c's order
-  function sprites(cel) {
+  function sprites(cel, cel2) {
     var back = cel[12], out = [], i;
     function over(n, x, y, w, h) {
       var c = n === null ? null : cel[n];
@@ -222,6 +222,11 @@
     over(null, 19, 164, 241, 60); over(62, 19, 164); over(null, 243, 213, 10, 7); over(60, 157, 180); over(61, 68, 199); over(59, 148, 180);
     for (i = 0; i < 8; i++) hint(i, false);
     for (i = 0; i < 8; i++) hint(i, true);
+    [[cel, 139, 180], [cel2, 147, 188]].forEach(function (d) {    // 102: INSERT DISC 2 (from disc 1), 103: INSERT DISC 1 (from disc 2)
+      var c = d[0][58], px = new Uint16Array(c.w * c.h);
+      for (var k = 0; k < px.length; k++) px[k] = c.px[k] || 0x8000;
+      out.push({ x: d[1], y: d[2], w: c.w, h: c.h, px: px });
+    });
     return out;
   }
 
@@ -314,7 +319,7 @@
       return join([new Uint8Array([78, 84, 71, tag]), u32s([x.S.length / 12, x.R.length / 16, sprites, a, c, sprites ? p : 0, still, e, x.L.length / 4, q,
         still + x.b.length]), x.S, x.R, x.L, x.Q, heads, pix, x.b, x.W]);
     }
-    var one = await lists(1), two = await lists(2), sp = sprites(cel), heads = [], pix = [], at = 0;
+    var one = await lists(1), two = await lists(2), sp = sprites(cel, cels(await read[2](CELS[0], CELS[1]))), heads = [], pix = [], at = 0;
     var first = 48 + one.S.length + one.R.length + one.L.length + one.Q.length + 12 * sp.length;
     sp.forEach(function (s) {
       var d = u16s(s.px.map(saturn));
