@@ -117,29 +117,81 @@
   async function identify(D, G, given) {
     var disc = await openDisc(given), files = await operaFiles(disc);
     if (!files) throw new Error(disc.name + " isn't a 3DO disc. This patch needs " + G.needs + ".");
-    for (var i = 0; i < D.source.length; i++) {
-      var s = D.source[i], f = files[s.path];
+    await checkSource(D.source, G, disc, files);
+    return { disc: disc, files: files };
+  }
+  async function checkSource(source, G, disc, files) {
+    for (var i = 0; i < source.length; i++) {
+      var s = source[i], f = files[s.path];
       if (!f) throw new Error("This is a 3DO disc, but not " + G.game + ". This patch needs " + G.needs + ".");
       if (f.size !== s.size || crc(await readFile(disc, f, s.check)) !== s.crc)
         throw new Error("This is a different version of " + G.game + ", or a damaged copy (" + s.path.slice(1) + " doesn't match). " +
           "This patch needs " + G.needs + ".");
       if (f.first + Math.ceil(f.size / 2048) > disc.sectors) throw new Error(disc.name + " is cut short: the end of the disc is missing.");
     }
-    return { disc: disc, files: files };
+  }
+
+  // For a game on several discs (D.discs = {1: {source}, 2: ...}), given in any order, together or not:
+  // {found: {1: {disc, files}...}, problems: [what is wrong with each other file]}.
+  async function identifyDiscs(D, G, given) {
+    var found = {}, problems = [], images = given.filter(function (f) {
+      return f.name.split("/").pop()[0] !== "." && !/\.(zip|7z|rar|gz|cue|txt)$/i.test(f.name);
+    });
+    if (!images.length) await openDisc(given);                          // (throws, with the reason)
+    for (var i = 0; i < images.length; i++) {
+      try {
+        var disc = await openDisc([images[i]]), files = await operaFiles(disc), mine = null;
+        if (!files) throw new Error(disc.name + " isn't a 3DO disc. This patch needs " + G.needs + ".");
+        Object.keys(D.discs).forEach(function (n) { if (files[D.discs[n].data]) mine = n; });
+        if (!mine) throw new Error(disc.name + " is a 3DO disc, but not " + G.game + ". This patch needs " + G.needs + ".");
+        await checkSource(D.discs[mine].source, G, disc, files);
+        found[mine] = { disc: disc, files: files };
+      } catch (e) { problems.push(e); }
+    }
+    return { found: found, problems: problems };
+  }
+
+  // Builds the files of a game on several discs: {files: [{name, blob, crc}]}. convert() gives the first track's own files and hands over the
+  // second track (the video) piece by piece.
+  async function buildFiles(D, convert, src, progress) {
+    var own = ownData(D), parts = [], sum = 0;
+    var made = await convert(D, src, { crc: crc, readFile: readFile, out: function (d) { parts.push(new Blob([d])); sum = crc(d, sum); } }, progress);
+    checkMade(D, made);
+    var first = [];
+    D.layout.forEach(function (l) {
+      if (l[0] === "data") return first.push(own.subarray(l[1], l[1] + l[2]));
+      var whole = new Uint8Array(Math.ceil(made[l[1]].length / 2048) * 2048);
+      whole.set(made[l[1]]); first.push(whole);
+    });
+    var one = new Blob(first), video = new Blob(parts), out = [
+      { name: D.files[0].name, blob: one, crc: crc(new Uint8Array(await one.arrayBuffer())) }, { name: D.files[1].name, blob: video, crc: sum }];
+    out.forEach(function (f, i) {
+      if (f.blob.size !== D.files[i].size || f.crc !== D.files[i].crc) throw new Error("The finished disc came out wrong (" + f.name + "). Please report this.");
+    });
+    return { files: out };
+  }
+
+  function ownData(D) {
+    var own = new Uint8Array(D.blobSize);
+    if (CHD.inflate(fromBase64(D.blob), own) !== D.blobSize || crc(own) !== D.blobCrc)
+      throw new Error("The patch data didn't load whole. Reload the page and try again.");
+    return own;
+  }
+  function checkMade(D, made) {
+    Object.keys(D.made).forEach(function (n) {
+      if (made[n].length !== D.made[n].size || crc(made[n]) !== D.made[n].crc)
+        throw new Error(n + " came out wrong: the disc image is damaged, or there's a fault in the patcher. Please report this.");
+    });
   }
 
   // Builds the Saturn disc from identify()'s result: a Blob, with its CRC. D.layout lists the image's pieces in order:
   // ["data", from, length] in the patch's own data, ["made", name] a file convert() made (padded to whole sectors), ["disc", path] a file copied
   // as it is. progress(0..1) is called on the way.
   async function build(D, convert, src, progress) {
-    var own = new Uint8Array(D.blobSize), parts = [], sum = 0, total = 0, size = 0;
-    if (CHD.inflate(fromBase64(D.blob), own) !== D.blobSize || crc(own) !== D.blobCrc)
-      throw new Error("The patch data didn't load whole. Reload the page and try again.");
+    if (D.discs) return buildFiles(D, convert, src, progress);
+    var own = ownData(D), parts = [], sum = 0, total = 0, size = 0;
     var made = await convert(D, own, function (path, length, from) { return readFile(src.disc, src.files[path], length, from); });
-    Object.keys(D.made).forEach(function (n) {
-      if (made[n].length !== D.made[n].size || crc(made[n]) !== D.made[n].crc)
-        throw new Error(n + " came out wrong: the disc image is damaged, or there's a fault in the patcher. Please report this.");
-    });
+    checkMade(D, made);
     function add(d) { parts.push(new Blob([d])); sum = crc(d, sum); size += d.length; }
     for (var i = 0; i < D.layout.length; i++) {
       var l = D.layout[i];
@@ -197,12 +249,15 @@
   // The download: a folder named after the port and its version (D.name), with the disc image, its .cue and a README.
   function pack(D, iso, readme) {
     var enc = new TextEncoder(), base = D.name + "/";
+    readme = enc.encode(readme.replace(/\n/g, "\r\n"));
+    if (iso.files) return zip(iso.files.map(function (f) { return { name: base + f.name, blob: f.blob, crc: f.crc }; })
+      .concat([{ name: base + D.cueName, data: enc.encode(D.cue) }, { name: base + "README.txt", data: readme }]));
     return zip([{ name: base + D.name + ".iso", blob: iso.blob, crc: iso.crc },
                 { name: base + D.name + ".cue", data: enc.encode(D.cue) },
-                { name: base + "README.txt", data: enc.encode(readme.replace(/\n/g, "\r\n")) }]);
+                { name: base + "README.txt", data: readme }]);
   }
 
-  var api = { crc: crc, openDisc: openDisc, operaFiles: operaFiles, identify: identify, build: build, pack: pack, zip: zip };
+  var api = { crc: crc, openDisc: openDisc, operaFiles: operaFiles, identify: identify, identifyDiscs: identifyDiscs, build: build, pack: pack, zip: zip };
   if (typeof module !== "undefined") module.exports = api;
   else root.Patcher = api;
 })(this);

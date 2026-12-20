@@ -1,12 +1,13 @@
 # Saturn Patcher
 
-A web patcher for Loren Vanderbilt III's Sega Saturn ports. Drop in a disc image of your own copy of the original game and download the
-Saturn disc (ISO and CUE, in a zip with a README). Everything happens in your browser: your files are never uploaded, and this
+A web patcher for Loren Vanderbilt III's Sega Saturn ports. Drop in a disc image of your own copy of the original game (or of each of its discs) and download
+the Saturn disc (ISO or BIN, and CUE, in a zip with a README). Everything happens in your browser: your files are never uploaded, and this
 repo holds no game data.
 
 | Game | Original |
 |---|---|
 | Sewer Shark (`?game=sewershark`) | Sewer Shark for the 3DO |
+| Night Trap (`?game=nighttrap`) | Night Trap for the 3DO, both discs |
 
 It reads CHD (version 5: LZMA, deflate and FLAC, not Zstandard), BIN/CUE and ISO images.
 
@@ -29,4 +30,5 @@ Needs Node 22 or later. It patches each disc image given and compares the result
 
 ```
 node tools/test.js sewershark ../ss-saturn/saturn/game/sewershark.iso "Sewer Shark (USA).chd"
+node tools/test.js nighttrap ../nt-saturn/out/sdcard/NIGHTTRAP "Night Trap (Disc 1).bin" "Night Trap (Disc 2).bin"
 ```

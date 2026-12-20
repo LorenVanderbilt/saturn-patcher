@@ -9,18 +9,19 @@
    Neo Geo Plus Patcher's, in other colours. Three steps, shown one at a time so the page also fits itch.io's 760 x 520 embed: the disc image; making
    the Saturn disc; then the download as one line and how to set it up. */
 :root {
-  --night: #06070d;              /* the colours of the metal frame round Sewer Shark's video */
+  --night: #06070d;              /* the colours of the metal frame round Sewer Shark's video; a game can have its own trim (games.js, theme) */
   --box: #16130f;
   --box-edge: #504638;
   --metal: #a09078;
   --metal-deep: #383028;
-  --teal: #5fa6b8;
-  --teal-deep: #407880;
+  --trim: #5fa6b8;
+  --trim-deep: #407880;
   --text: #f0ebe2;
   --muted: #b9ad9b;
   --good: #35d04a;
   --bad: #ff8a8a;
-  --sky: #86c9d8;
+  --link: #86c9d8;
+  --tint: rgba(95, 166, 184, .13);
   --display: "Trebuchet MS", "Fredoka", system-ui, sans-serif;
   --body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -34,32 +35,31 @@ body { margin: 0; background: var(--night); color: var(--text); font: 16px/1.55 
 [hidden] { display: none !important; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 h1 { margin: 0; font: 700 1.5rem/1.2 var(--display); }
-h1 .plus { color: var(--teal); }
+h1 .plus { color: var(--trim); }
 .version { color: var(--muted); font-size: .9rem; }
-.newtab { font-size: .85rem; color: var(--sky); }
-.step { background: var(--box); border: 3px solid var(--metal); box-shadow: inset 0 0 0 3px var(--metal-deep), inset 0 0 0 5px var(--teal-deep);
+.newtab { font-size: .85rem; color: var(--link); }
+.step { background: var(--box); border: 3px solid var(--metal); box-shadow: inset 0 0 0 3px var(--metal-deep), inset 0 0 0 5px var(--trim-deep);
   border-radius: 6px; padding: 18px 20px; display: grid; gap: 12px; }
 .step h2 { margin: 0; font: 700 1.1rem/1.2 var(--display); color: var(--text); display: flex; gap: 10px; align-items: baseline; }
-.step h2 b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--teal); border-radius: 4px; padding: 3px 6px; }
+.step h2 b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--trim); border-radius: 4px; padding: 3px 6px; }
 p { margin: 0; }
 .small { font-size: .88rem; color: var(--muted); }
 .drop { display: grid; place-items: center; gap: 8px; text-align: center; padding: 56px 12px; border: 2px dashed var(--box-edge);
   border-radius: 6px; cursor: pointer; background: rgba(0, 0, 0, .15); }
-.drop.over { border-color: var(--teal); background: rgba(95, 166, 184, .12); }
+.drop.over { border-color: var(--trim); background: var(--tint); }
 .drop strong { font-size: 1.05rem; }
 .picks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-button, .button { font: 600 .95rem/1 var(--body); color: var(--night); background: var(--teal); border: 0; border-radius: 6px;
+button, .button { font: 600 .95rem/1 var(--body); color: var(--night); background: var(--trim); border: 0; border-radius: 6px;
   padding: 10px 14px; cursor: pointer; }
 button.quiet, .button.quiet { background: transparent; color: var(--text); border: 2px solid var(--box-edge); }
 button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, .button:focus-within, a:focus-visible, input:focus-visible + .sys { outline: 3px solid var(--sky); outline-offset: 2px; }
+button:focus-visible, .button:focus-within, a:focus-visible, input:focus-visible + .sys { outline: 3px solid var(--link); outline-offset: 2px; }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px;
-  font: .85rem/1.5 var(--mono); }
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .95rem; }
 .files li { display: flex; gap: 8px; align-items: baseline; }
 .files .mark { width: 1.2em; text-align: center; flex: none; }
 .files .ok { color: var(--good); }
-.files .missing, .files .other { color: var(--bad); }
+.files .missing { color: var(--muted); }
 .message { padding: 10px 12px; border-radius: 6px; background: rgba(0, 0, 0, .25); }
 .message.good { border-left: 4px solid var(--good); }
 .message.bad { border-left: 4px solid var(--bad); }
@@ -69,10 +69,10 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sys { display: grid; gap: 2px; padding: 8px 12px; border: 2px solid var(--box-edge); border-radius: 6px; cursor: pointer; height: 100%; }
 .sys strong { font-size: 1rem; }
 .sys span { font-size: .82rem; color: var(--muted); }
-.systems input:checked + .sys { border-color: var(--teal); background: rgba(95, 166, 184, .14); }
+.systems input:checked + .sys { border-color: var(--trim); background: var(--tint); }
 .systems input:disabled + .sys { cursor: default; }
 .next { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
-.next code { display: block; margin-top: 4px; padding: 8px 10px; background: #000; color: var(--sky); border-radius: 4px;
+.next code { display: block; margin-top: 4px; padding: 8px 10px; background: #000; color: var(--link); border-radius: 4px;
   font: .82rem/1.4 var(--mono); white-space: pre; overflow-x: auto; }
 .progress { font-size: .9rem; color: var(--muted); min-height: 1.4em; }
 .bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgba(0, 0, 0, .25);
@@ -86,14 +86,14 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .games a { display: grid; gap: 2px; padding: 10px 14px; border: 2px solid var(--box-edge); border-radius: 6px;
   color: var(--text); text-decoration: none; }
-.games a:hover, .games a:focus-visible { border-color: var(--teal); background: rgba(95, 166, 184, .12); }
+.games a:hover, .games a:focus-visible { border-color: var(--trim); background: var(--tint); }
 .games strong { font-size: 1.05rem; }
 .games span { font-size: .88rem; color: var(--muted); }
-a { color: var(--sky); }
+a { color: var(--link); }
 footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 .meter { height: 14px; border: 2px solid var(--box-edge); border-radius: 6px; background: rgba(0, 0, 0, .25); overflow: hidden; }
-.meter div { height: 100%; width: 0; background: var(--teal); }
+.meter div { height: 100%; width: 0; background: var(--trim); }
 </style>
 </head>
 <body>
@@ -114,12 +114,15 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
 
   <section class="step" id="step1" aria-labelledby="h1" hidden>
     <h2 id="h1"><b>1</b> <span>Your copy of <span class="g-game"></span></span></h2>
-    <p>You need a disc image of <strong id="needs"></strong>: a <strong>.chd</strong>, a <strong>.bin</strong> (with or without its .cue) or an
+    <p id="askone">You need a disc image of <strong class="g-needs"></strong>: a <strong>.chd</strong>, a <strong>.bin</strong> (with or without its .cue) or an
       <strong>.iso</strong>. Everything happens on this page: your files are never uploaded.</p>
+    <p id="askall" hidden>You need disc images of <strong class="g-needs"></strong>: <strong>.chd</strong>, <strong>.bin</strong> (with or without the .cue) or
+      <strong>.iso</strong>. Drop them in together or one at a time. Everything happens on this page: your files are never uploaded.</p>
+    <ul class="files" id="discs" hidden></ul>
     <div class="drop" id="drop">
-      <strong>Drop the disc image here</strong>
+      <strong id="droptext">Drop the disc image here</strong>
       <span class="small">or</span>
-      <div class="picks"><label class="button" for="pickfiles">Choose the file</label></div>
+      <div class="picks"><label class="button" for="pickfiles" id="picktext">Choose the file</label></div>
       <input type="file" id="pickfiles" multiple>
     </div>
     <div class="message" id="message" role="status" hidden></div>
@@ -135,7 +138,7 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
 
   <section class="step" id="step2" aria-labelledby="h2" hidden>
     <h2 id="h2"><b>2</b> Make the Saturn disc</h2>
-    <p>You get a zip of about <span id="size"></span> MB with the disc (ISO and CUE) and a README. Unzipped, it needs the same space again.</p>
+    <p>You get a zip of about <span id="size"></span> MB with the disc (<span id="kinds">ISO and CUE</span>) and a README. Unzipped, it needs the same space again.</p>
     <div class="row">
       <button id="make">Make and download</button>
       <span class="small" id="speed"></span>
@@ -200,7 +203,8 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
   document.title = G.name + " Saturn Patcher";
   $("gamename").textContent = G.name;
   document.querySelectorAll(".g-game").forEach(function (e) { e.textContent = G.game; });
-  $("needs").textContent = G.needs;
+  document.querySelectorAll(".g-needs").forEach(function (e) { e.textContent = G.needs; });
+  for (var colour in G.theme || {}) document.documentElement.style.setProperty(colour, G.theme[colour]);
   $("credit").textContent = G.credit;
   if (G.page) { $("pagelink").hidden = false; $("pagehref").href = G.page; }
 
@@ -223,7 +227,25 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
     D = window.PATCHDATA[G.id];
     function named(text) { return text.replace(/\{name\}/g, D.name); }
     $("version").textContent = D.version;
-    $("size").textContent = Math.round(D.iso.size / 1000000);
+    $("size").textContent = Math.round((D.files ? D.files.reduce(function (n, f) { return n + f.size; }, 0) : D.iso.size) / 1000000).toLocaleString("en-US");
+    var drop = $("drop"), numbers = D.discs ? Object.keys(D.discs) : [], have = {};          // a game on several discs: what has come so far
+    if (D.discs) {
+      $("askone").hidden = true; $("askall").hidden = $("discs").hidden = false;
+      $("droptext").textContent = "Drop the disc images here";
+      drop.style.paddingBlock = "30px";
+      $("picktext").textContent = "Choose the files";
+      $("kinds").textContent = "BIN and CUE";
+    }
+    function showDiscs() {
+      $("discs").textContent = "";
+      numbers.forEach(function (n) {
+        var li = document.createElement("li"), mark = document.createElement("span"), text = document.createElement("span");
+        mark.className = "mark " + (have[n] ? "ok" : "missing"); mark.textContent = have[n] ? "✓" : "○";
+        text.textContent = "Disc " + n + ": " + (have[n] ? have[n].disc.name : "not here yet");
+        li.appendChild(mark); li.appendChild(text); $("discs").appendChild(li);
+      });
+    }
+    showDiscs();
 
     function say(text, good) {
       $("message").hidden = false;
@@ -262,24 +284,42 @@ footer { font-size: .8rem; color: var(--muted); display: grid; gap: 4px; }
       stage = "pick"; render();
       say("Looking at " + (files.length === 1 ? files[0].name : files.length + " files") + "…", true);
       try {
-        var found = await P.identify(D, G, files.map(function (f) { return { name: f.name, blob: f }; }));
-        if (mine !== busy) return;
-        source = found;
-        $("message").hidden = true;
-        showBar("filetext", source.disc.name, "this is the right disc");
-        $("speed").textContent = source.disc.kind === "CHD" ? "About a minute: a CHD has to be unpacked" : "A few seconds";
-        stage = "make";
+        files = files.map(function (f) { return { name: f.name, blob: f }; });
+        if (D.discs) {
+          var got = await P.identifyDiscs(D, G, files);
+          if (mine !== busy) return;
+          Object.keys(got.found).forEach(function (n) { have[n] = got.found[n]; });
+          showDiscs();
+          var missing = numbers.filter(function (n) { return !have[n]; });
+          $("message").hidden = true;
+          if (missing.length) {
+            if (got.problems.length) say(got.problems.map(words).join(" "), false);
+            else say("That's right. Now disc " + missing.join(" and ") + ".", true);
+          } else {
+            source = have;
+            showBar("filetext", "Discs " + numbers.join(" and "), "these are the right discs");
+            $("speed").textContent = numbers.some(function (n) { return have[n].disc.kind === "CHD"; }) ? "A minute or two: a CHD has to be unpacked" : "Less than a minute";
+            stage = "make";
+          }
+        } else {
+          var found = await P.identify(D, G, files);
+          if (mine !== busy) return;
+          source = found;
+          $("message").hidden = true;
+          showBar("filetext", source.disc.name, "this is the right disc");
+          $("speed").textContent = source.disc.kind === "CHD" ? "About a minute: a CHD has to be unpacked" : "A few seconds";
+          stage = "make";
+        }
       } catch (e) { if (mine === busy) say(words(e), false); }
       if (mine === busy) render();
     }
-    var drop = $("drop");
     window.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
     window.addEventListener("dragleave", function (e) { if (!e.relatedTarget) drop.classList.remove("over"); });
     window.addEventListener("drop", function (e) {          // anywhere on the page: else the browser opens the file in its place
       e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files);
     });
     $("pickfiles").addEventListener("change", function (e) { take(e.target.files); e.target.value = ""; });
-    $("change").addEventListener("click", function () { forget(); $("message").hidden = true; stage = "pick"; render(); });
+    $("change").addEventListener("click", function () { forget(); have = {}; showDiscs(); $("message").hidden = true; stage = "pick"; render(); });
 
     // Step 2: make the disc
     function save() {
