@@ -90,10 +90,11 @@
           "Unzip the download.",
           "Copy the whole \"{name}\" folder to where your loader keeps its games. If it asks for a file, pick \"nighttrap.cue\".",
           "This disc is longer than a real CD can be, so a loader may refuse it. If yours has trouble, please say which one and what happens."] },
-        { id: "emulator", label: "Emulator", note: "Mednafen and YabaSanshiro tested", steps: [
+        { id: "emulator", label: "Emulator", note: "Mednafen, Beetle Saturn and Saturn.emu tested", steps: [
           "Unzip the download and keep its files together.",
-          "Open \"nighttrap.cue\" in your emulator.",
-          "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes."] },
+          "Open \"nighttrap.cue\" in your emulator, not one of the .bin files: the .cue puts the disc's two parts together.",
+          "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes.",
+          "The YabaSanshiro core in RetroArch doesn't start it yet: use Beetle Saturn there."] },
         { id: "cdr", label: "Burn a CD-R", note: "Not possible yet", steps: [
           "This version has the whole game on one disc of 99 minutes: too long for any CD-R.",
           "A version on two CDs is being debugged on a real Saturn. It will follow in a later update."] }
@@ -115,8 +116,9 @@
         "  Copy the whole folder to where your loader keeps its games. If it asks for a file, pick \"nighttrap.cue\".",
         "  The disc is longer than a real CD can be: a loader may refuse it.",
         "",
-        "EMULATOR (tested in Mednafen and YabaSanshiro)",
-        "  Open \"nighttrap.cue\". Most Saturn emulators also need a Saturn BIOS file.",
+        "EMULATOR (tested in Mednafen, Beetle Saturn in RetroArch, and Saturn.emu)",
+        "  Open \"nighttrap.cue\", not a .bin file. Most Saturn emulators also need a Saturn BIOS file.",
+        "  The YabaSanshiro core in RetroArch doesn't start it yet: use Beetle Saturn there.",
         "",
         "CD-R",
         "  Not possible: the whole game is on one disc of 99 minutes. A version on two CDs is being debugged and will follow.",
