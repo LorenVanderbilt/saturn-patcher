@@ -80,7 +80,8 @@
       needs: "both discs of Night Trap for the 3DO",
       blurb: "The 1992 full motion video game, brought to the Sega Saturn from the 3DO version. Both discs in one.",
       credit: NIGHT,
-      theme: { "--trim": "#e2483d", "--trim-deep": "#8f2a24", "--link": "#f0a196", "--tint": "rgba(226, 72, 61, .13)" },
+      theme: { "--night": "#07080c", "--box": "#121419", "--box-edge": "#3a3f4a", "--metal": "#8a919e", "--metal-deep": "#2a2e36", "--muted": "#a7adb8",
+               "--later": "#8a919e", "--trim": "#e2483d", "--trim-deep": "#8f2a24", "--link": "#f0a196", "--tint": "rgba(226, 72, 61, .13)" },
       systems: [
         { id: "satiator", label: "Saturn with a Satiator", note: "Tested on a real Saturn", steps: [
           "Unzip the download.",

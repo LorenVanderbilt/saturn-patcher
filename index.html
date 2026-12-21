@@ -18,6 +18,7 @@
   --trim-deep: #407880;
   --text: #f0ebe2;
   --muted: #b9ad9b;
+  --later: #8c7f6b;               /* the numbers of the steps still to come */
   --good: #35d04a;
   --bad: #ff8a8a;
   --link: #86c9d8;
@@ -82,7 +83,7 @@ input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .bar span em { font-style: normal; color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .later { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .9rem; color: var(--muted); }
-.later b { font: 700 .75rem/1 var(--mono); color: var(--night); background: #8c7f6b; border-radius: 4px; padding: 3px 6px; }
+.later b { font: 700 .75rem/1 var(--mono); color: var(--night); background: var(--later); border-radius: 4px; padding: 3px 6px; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .games a { display: grid; gap: 2px; padding: 10px 14px; border: 2px solid var(--box-edge); border-radius: 6px;
   color: var(--text); text-decoration: none; }
