@@ -31,7 +31,7 @@
           "Unzip the download.",
           "Copy the whole \"{name}\" folder to where your loader keeps its games. If it asks for a file, pick \"{name}.cue\".",
           "Not every loader has been tried. If yours has trouble, please say which one and what happens."] },
-        { id: "emulator", label: "Emulator", note: "Mednafen, YabaSanshiro and Saturn.emu tested", steps: [
+        { id: "emulator", label: "Emulator", note: "Mednafen, Beetle Saturn and Saturn.emu tested", steps: [
           "Unzip the download and keep its files together.",
           "Open \"{name}.cue\" in your emulator.",
           "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes."] },
@@ -55,7 +55,7 @@
         "SATURN WITH ANOTHER LOADER (not tested yet)",
         "  Copy the whole folder to where your loader keeps its games. If it asks for a file, pick \"{name}.cue\".",
         "",
-        "EMULATOR (tested in Mednafen, YabaSanshiro and Saturn.emu)",
+        "EMULATOR (tested in Mednafen, Beetle Saturn in RetroArch, and Saturn.emu)",
         "  Open \"{name}.cue\". Most Saturn emulators also need a Saturn BIOS file.",
         "",
         "CD-R (tested on a real Saturn)",
