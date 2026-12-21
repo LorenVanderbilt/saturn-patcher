@@ -90,13 +90,13 @@
           "Unzip the download.",
           "Copy the whole \"{name}\" folder to where your loader keeps its games. If it asks for a file, pick \"nighttrap.cue\".",
           "This disc is longer than a real CD can be, so a loader may refuse it. If yours has trouble, please say which one and what happens."] },
-        { id: "emulator", label: "Emulator", note: "Mednafen tested", steps: [
+        { id: "emulator", label: "Emulator", note: "Mednafen and YabaSanshiro tested", steps: [
           "Unzip the download and keep its files together.",
           "Open \"nighttrap.cue\" in your emulator.",
           "Most Saturn emulators also need a Saturn BIOS file. See your emulator's own guide for where it goes."] },
         { id: "cdr", label: "Burn a CD-R", note: "Not possible yet", steps: [
           "This version has the whole game on one disc of 99 minutes: too long for any CD-R.",
-          "A version on two CDs is planned."] }
+          "A version on two CDs is being debugged on a real Saturn. It will follow in a later update."] }
       ],
       readme: [
         "{name} for the Sega Saturn",
@@ -115,11 +115,11 @@
         "  Copy the whole folder to where your loader keeps its games. If it asks for a file, pick \"nighttrap.cue\".",
         "  The disc is longer than a real CD can be: a loader may refuse it.",
         "",
-        "EMULATOR (tested in Mednafen)",
+        "EMULATOR (tested in Mednafen and YabaSanshiro)",
         "  Open \"nighttrap.cue\". Most Saturn emulators also need a Saturn BIOS file.",
         "",
         "CD-R",
-        "  Not possible: the whole game is on one disc of 99 minutes. A version on two CDs is planned.",
+        "  Not possible: the whole game is on one disc of 99 minutes. A version on two CDs is being debugged and will follow.",
         "",
         "CONTROLS",
         "  Pad: choose a room      A: go to its camera      B: trap          C: next access code",
